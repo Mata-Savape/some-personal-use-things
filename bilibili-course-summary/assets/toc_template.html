@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高等数学（上）· 考法题型手册</title>
+<style>
+@font-face{font-family:'AppFont';src:url(data:font/woff2;base64,/*__FONT__*/) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'AppFontSym';src:url(data:font/woff2;base64,/*__FONT2__*/) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#fafaf8; --paper-2:#f0f0ee; --paper-3:#e6e6e3;
+  --ink:#0a0a0a; --body:#252524; --sec:#525252; --mut:#737373; --faint:#a3a3a3;
+  --line:#d4d4d2; --line-2:#e6e6e3;
+  --accent:#002FA7; --accent-soft:#e8edf8; --accent-deep:#001d6b;
+  --font-sans:'AppFont','AppFontSym','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;
+  --font-mono:'AppFont','AppFontSym','Noto Sans SC','Microsoft YaHei',ui-monospace,Consolas,monospace;
+  --top:60px; --side:300px;
+}
+html{scroll-padding-top:calc(var(--top) + 20px);scroll-behavior:smooth}
+body{background:var(--paper);color:var(--body);font-family:var(--font-sans);font-size:15.5px;line-height:1.95;letter-spacing:.055em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+::selection{background:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ── Top bar ── */
+.topbar{position:sticky;top:0;z-index:50;height:var(--top);display:flex;align-items:center;gap:20px;padding:0 24px;background:rgba(250,250,248,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.brand .mark{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;background:var(--accent);color:#fff;font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:-.02em}
+.brand small{font-weight:400;color:var(--mut);font-size:12px;letter-spacing:.06em}
+.search-wrap{flex:1;max-width:520px;margin-left:auto;position:relative;display:flex;align-items:center}
+.search-wrap .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut);width:15px;height:15px;pointer-events:none}
+#q{width:100%;height:36px;padding:0 40px 0 34px;background:var(--paper-2);border:1px solid transparent;border-radius:2px;font:inherit;font-size:13.5px;color:var(--ink);transition:border-color .15s,background .15s}
+#q::placeholder{color:var(--mut)}
+#q:focus{outline:none;border-color:var(--accent);background:#fff}
+#clearQ{position:absolute;right:6px;width:26px;height:26px;border-radius:2px;color:var(--mut);font-size:16px;line-height:1;display:none}
+#clearQ:hover{color:var(--ink);background:var(--paper-3)}
+.ghost{height:34px;padding:0 14px;border:1px solid var(--line);border-radius:2px;font-size:12.5px;color:var(--sec);white-space:nowrap;transition:.15s}
+.ghost:hover{border-color:var(--ink);color:var(--ink)}
+
+/* ── Shell ── */
+.shell{display:grid;grid-template-columns:var(--side) minmax(0,1fr)}
+.sidebar{position:sticky;top:var(--top);height:calc(100vh - var(--top));overflow:auto;padding:26px 18px 40px;border-right:1px solid var(--line);background:var(--paper)}
+.side-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;padding:0 10px 12px}
+.side-list{display:flex;flex-direction:column;gap:4px}
+.chapter-btn{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:11px 10px;border-radius:2px;transition:background .15s}
+.chapter-btn:hover{background:var(--paper-2)}
+.chapter-btn .cb-num{font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--faint);padding-top:2px;width:22px;flex:none}
+.chapter-btn .cb-body{display:flex;flex-direction:column;min-width:0}
+.chapter-btn .cb-title{font-size:14px;font-weight:600;color:var(--ink);line-height:1.45}
+.chapter-btn .cb-meta{font-size:11.5px;color:var(--mut);font-family:var(--font-mono);margin-top:2px}
+.chapter-btn.active{background:var(--ink)}
+.chapter-btn.active .cb-num{color:rgba(255,255,255,.55)}
+.chapter-btn.active .cb-title{color:#fff}
+.chapter-btn.active .cb-meta{color:rgba(255,255,255,.6)}
+.side-note{margin:26px 10px 0;padding-top:16px;border-top:1px solid var(--line-2);font-size:12px;color:var(--mut);line-height:1.75}
+
+/* ── Main ── */
+.main{padding:0 48px 80px;max-width:1060px;width:100%;margin:0 auto}
+.hero{padding:56px 0 44px;border-bottom:1px solid var(--line);position:relative}
+.hero-kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-bottom:18px}
+.hero-kicker::before{content:"";width:22px;height:2px;background:var(--accent)}
+.hero h1{font-size:clamp(38px,6vw,72px);font-weight:800;letter-spacing:-.035em;line-height:1.06;color:var(--ink);max-width:14ch}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero-sub{margin-top:18px;font-size:15.5px;color:var(--sec);max-width:44em}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);margin-top:34px;border:1px solid var(--line)}
+.stat{background:var(--paper);padding:16px 18px}
+.stat b{display:block;font-family:var(--font-mono);font-size:26px;font-weight:700;letter-spacing:-.04em;color:var(--ink);line-height:1.2}
+.stat span{font-size:12px;color:var(--mut);letter-spacing:.04em}
+
+/* ── Chapter ── */
+.chapter{padding-top:44px}
+.chapter+.chapter{margin-top:24px}
+.ch-head{margin-bottom:30px}
+.ch-kicker{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+.ch-head h2{font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-.03em;color:var(--ink);line-height:1.15;margin-top:6px}
+.ch-sub{margin-top:8px;font-size:13px;color:var(--mut);font-family:var(--font-mono)}
+.lecture+.lecture{margin-top:56px;padding-top:40px;border-top:1px solid var(--line)}
+.lec-head{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.lec-tag{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;background:var(--ink);color:#fff;padding:3px 8px;border-radius:2px}
+.lec-title{font-size:19.5px;font-weight:700;letter-spacing:.005em;color:var(--ink);line-height:1.5}
+.pdf-link{margin-left:auto;font-family:var(--font-mono);font-size:12px;color:var(--accent);border-bottom:1px solid transparent;transition:border-color .15s}
+.pdf-link:hover{border-color:var(--accent)}
+.lec-meta{font-size:12.5px;color:var(--mut);margin-bottom:16px;font-family:var(--font-mono)}
+.lec-index{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:26px}
+.lec-index-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:var(--mut);margin-right:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:var(--paper-2);border-radius:2px;font-size:12.5px;color:var(--sec);transition:.15s}
+.chip b{font-family:var(--font-mono);color:var(--accent);font-weight:600;font-size:11.5px}
+.chip:hover{background:var(--accent);color:#fff}
+.chip:hover b{color:#fff}
+
+/* ── Topic card ── */
+.topic{position:relative;background:var(--paper-2);border-left:3px solid var(--ink);padding:22px 26px 20px;margin-bottom:14px;scroll-margin-top:calc(var(--top) + 20px);transition:border-color .2s,background .2s}
+.topic:hover{border-left-color:var(--accent)}
+.topic.placeholder{background:transparent;border:1px dashed var(--line);border-left:3px solid var(--faint);color:var(--mut)}
+.topic-head{display:flex;align-items:baseline;gap:14px}
+.topic-num{font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.02em;flex:none}
+.topic.placeholder .topic-num{color:var(--faint)}
+.topic-title{font-size:19.5px;font-weight:700;letter-spacing:.035em;color:var(--ink);line-height:1.6;flex:1;min-width:0}
+.topic.placeholder .topic-title{color:var(--sec)}
+.badge{display:inline-block;margin-left:10px;font-family:var(--font-mono);font-size:10.5px;font-weight:500;letter-spacing:.04em;padding:2px 6px;border:1px solid var(--line);border-radius:2px;color:var(--mut);vertical-align:2px;white-space:nowrap}
+
+.pg{flex:none;font-family:var(--font-mono);font-size:11.5px;font-weight:500;color:var(--sec);background:transparent;border:1px solid var(--line);border-radius:2px;padding:2px 6px;line-height:1.5;transition:.15s;white-space:nowrap}
+a.pg:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+
+.pts{list-style:none;margin-top:14px}
+.pts li{position:relative;padding-left:18px;font-size:15.5px;line-height:2.05;color:var(--body);letter-spacing:.06em}
+.pts li+li{margin-top:8px}
+.pts li::before{content:"";position:absolute;left:1px;top:.92em;width:7px;height:1.5px;background:var(--accent);opacity:.8}
+.topic.placeholder .pts li::before{background:var(--faint)}
+.topic>.pts.lead{margin-top:12px}
+
+/* ── Child nodes ── */
+.children{margin-top:16px;padding-left:2px}
+.node{position:relative;padding:10px 0 10px 18px;scroll-margin-top:calc(var(--top) + 20px)}
+.node::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--line)}
+.node+.node{margin-top:2px}
+.node-head{display:flex;align-items:baseline;gap:12px}
+.node-title{font-size:15.5px;font-weight:600;color:var(--ink);line-height:1.75;flex:1;min-width:0;letter-spacing:.035em}
+.node .pts li{font-size:14px;color:var(--sec)}
+.node .pts{margin-top:4px}
+details.node > summary{display:flex;align-items:baseline;gap:12px;cursor:pointer;list-style:none}
+details.node > summary::-webkit-details-marker{display:none}
+details.node > summary .node-title{position:relative;padding-left:18px}
+details.node > summary .node-title::before{content:"";position:absolute;left:0;top:50%;width:9px;height:9px;margin-top:-5px;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:rotate(-45deg);transition:transform .18s;opacity:.7}
+details.node[open] > summary .node-title::before{transform:rotate(45deg);margin-top:-8px}
+details.node > summary:hover .node-title{color:var(--accent)}
+.node-body{padding-top:2px}
+.node.d2{margin-top:4px;padding-top:8px;padding-bottom:8px}
+.node.d2 .node-title{font-size:14px;font-weight:600}
+.node.d2 .node{background:transparent}
+
+/* ── Results ── */
+#results{padding:36px 0 20px}
+.res-head{display:flex;align-items:baseline;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.res-head h2{font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.res-count{font-family:var(--font-mono);font-size:12.5px;color:var(--mut)}
+.res-list{display:flex;flex-direction:column;gap:10px}
+.res{display:block;padding:16px 20px;background:var(--paper-2);border-left:3px solid var(--line);transition:.15s}
+.res:hover{border-left-color:var(--accent);background:var(--accent-soft)}
+.res-path{font-family:var(--font-mono);font-size:11.5px;color:var(--mut);letter-spacing:.02em}
+.res-title{display:flex;align-items:baseline;gap:12px;font-size:16.5px;font-weight:700;color:var(--ink);margin-top:4px;line-height:1.45}
+.res-title mark{background:var(--accent);color:#fff;padding:0 2px;font-weight:700}
+.res-pts{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.res-pts span{font-size:13px;color:var(--sec);position:relative;padding-left:11px}
+.res-pts span::before{content:"";position:absolute;left:0;top:.78em;width:5px;height:1px;background:var(--mut)}
+.res-empty{padding:60px 0;text-align:center;color:var(--mut);font-size:14.5px}
+.res-empty b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px;letter-spacing:-.01em}
+
+/* ── Math (stacked fractions) ── */
+/* function names (sin, cos, ln, lim, arcsin …) are ONE symbol: zero tracking inside */
+.fname{letter-spacing:0;white-space:nowrap}
+.fx{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.12;margin:0 .14em;font-size:.95em;position:relative;top:-.04em}
+/* the fraction bar stretches across the WHOLE fraction (the wider of numerator / denominator),
+   not just the numerator — so 1/2, d/dx, 1/(b−a) get a bar as long as the widest part. */
+.fx .fn{align-self:stretch;text-align:center;padding:0 .18em .08em;border-bottom:2px solid currentColor;white-space:nowrap}
+.fx .fd{text-align:center;padding:.06em .18em .04em;white-space:nowrap}
+.fx .fx{font-size:.92em}
+sup,sub{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}
+sup{top:-.55em}
+sub{top:.26em}
+.res-title .fx,.topic-title .fx{vertical-align:middle}
+/* integral sign with its upper/lower limits STACKED on the right (∫ above a, below b) */
+.ilim{display:inline-flex;align-items:center;vertical-align:middle;margin:0 .1em 0 .04em;line-height:1;position:relative}
+.ilim .ig{font-size:1.34em;line-height:1}
+.ilim .ls{display:inline-flex;flex-direction:column;justify-content:space-between;align-self:stretch;margin-left:-.08em;padding:.06em 0 .02em;font-size:.64em;line-height:1.15;text-align:left}
+.ilim .lu,.ilim .ll{display:block;white-space:nowrap}
+.ilim .ls .fx{font-size:.92em}
+.ilim .ls sup,.ilim .ls sub{font-size:.8em}
+/* radical: √ glyph + overline drawn as border-top across the WHOLE radicand.
+   --k scales the √ glyph so its tip always reaches the bar; the padding-top keeps the
+   radicand's baseline on the text baseline (AppFont: asc .916 / desc .301 / upm 1000). */
+.rad{--k:1.24;display:inline-flex;align-items:flex-start;vertical-align:baseline;margin:0 .06em 0 .02em;white-space:nowrap}
+.rad.tall{--k:1.54}
+.rad.taller{--k:1.9}
+.rad .rd{font-size:calc(var(--k)*1em);line-height:1;flex:none}
+.rad .rb{display:inline-block;line-height:1;border-top:2px solid currentColor;padding-top:calc((var(--k)*.8075 - .8075)*1em - 2px);white-space:nowrap}
+.rad .rb>.fx{font-size:.95em;vertical-align:middle}
+.rad .rb>.ilim{vertical-align:middle}
+
+/* ── Footer / misc ── */
+.foot{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut);line-height:1.9}
+.foot b{color:var(--sec);font-weight:600}
+.flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%{background:var(--accent-soft)}100%{background:var(--paper-2)}}
+mark{background:var(--accent);color:#fff;padding:0 1px}
+
+/* ── Responsive ── */
+@media (max-width:1000px){
+  .shell{display:block}
+  .sidebar{position:sticky;top:var(--top);height:auto;z-index:40;border-right:none;border-bottom:1px solid var(--line);padding:10px 14px;display:block;overflow:visible}
+  .side-title,.side-note{display:none}
+  .side-list{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:2px}
+  .chapter-btn{flex:none;border:1px solid var(--line);padding:7px 12px;align-items:center;gap:8px}
+  .chapter-btn .cb-meta{display:none}
+  .chapter-btn .cb-num{width:auto;padding-top:0}
+  .chapter-btn.active{border-color:var(--ink)}
+  .main{padding:0 20px 64px}
+  .hero{padding:36px 0 30px}
+  .topic{padding:18px 16px 16px}
+  .brand small{display:none}
+  .topbar{gap:12px;padding:0 14px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:640px){
+  #q{font-size:13px}
+  .ghost{padding:0 9px;font-size:11.5px}
+  .topic-head{flex-wrap:wrap;gap:8px 12px}
+  .topic-title{font-size:17px;flex-basis:calc(100% - 60px)}
+  .pdf-link{margin-left:0}
+  .hero h1{max-width:none}
+}
+@media print{
+  .topbar,.sidebar,#q,.ghost{display:none!important}
+  .shell{display:block}
+  .main{padding:0;max-width:none}
+  .chapter[hidden]{display:block!important}
+  #browse[hidden]{display:block!important}
+  .topic,.res{break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#ch1" aria-label="回到首页">
+    <span class="mark">∑</span>
+    <span class="brand-name">高等数学（上）</span>
+    <small>考法题型手册</small>
+  </a>
+  <div class="search-wrap">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="搜索题型，如：夹逼 / 分部积分 / 中值定理 / 泰勒 / 取整" autocomplete="off" spellcheck="false">
+    <button id="clearQ" aria-label="清空搜索">×</button>
+  </div>
+  <button id="expandBtn" class="ghost" type="button">展开全部</button>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="章节目录">
+    <div class="side-title">章节目录</div>
+    <div class="side-list" id="sideList"></div>
+    <div class="side-note">
+      共 28 讲视频（B 站「高等数学（上）全集」）。每个题型旁的 <b>▶ 时间</b> 可跳到视频对应时刻；点击可跳转到原视频。<br>
+      键盘：<b>/</b> 搜索，<b>Esc</b> 清空。
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="hero" id="hero">
+      <div class="hero-kicker">ADVANCED MATHEMATICS · 考法题型手册</div>
+      <h1>高等数学（上）<br><em>考法题型手册</em></h1>
+      <p class="hero-sub">按 B 站「高等数学（上）全集」28 讲视频逐集梳理的考法与题型索引：每一类题型给出「怎么识别 → 分步解法 → 易错点」，并挂上视频里实际讲到的例题与时间点。涵盖极限、导数与微分、中值定理与泰勒公式、不定积分、定积分、微分方程（含微分方程期末大串讲）、学习方法与刷题。选左侧章节浏览，或直接搜索关键词定位到具体题型。</p>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <div id="browse"></div>
+
+    <section id="results" hidden>
+      <div class="res-head">
+        <h2 id="resTitle">搜索结果</h2>
+        <span class="res-count" id="resCount"></span>
+      </div>
+      <div class="res-list" id="resList"></div>
+    </section>
+
+    <footer class="foot">
+      <b>数据来源</b>：B 站「高等数学（上）全集」28 讲视频的转写稿逐集整理（语音识别转写 + 人工按考法归类）。<br>
+      <b>说明</b>：时间点为视频内大致讲解位置，点击 ▶ 可跳转到 B 站对应时刻；例题为视频里实际讲到的题，转写错字按数学常识修正。<br>
+      <b>使用</b>：搜索支持多关键词（空格分隔，取交集）；结果点击可直接定位到对应题型。
+    </footer>
+  </main>
+</div>
+
+<script>
+/*__DATA__*/
+</script>
+</body>
+</html>
