@@ -3,14 +3,14 @@ Build the single-file HTML 考法题型手册 for the "高等数学（上）28 �
 Reads outline_lecNN.json + toc_template.html, injects data + renderer JS,
 writes D:\\inner class\\高等数学上-考法题型手册.html
 """
-import json, io, sys, os
+import json, io, sys
 from pathlib import Path
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
-ROOT = Path(os.environ.get("COURSE_ROOT", r"D:\inner class\_gaoshu")).parent
-HERE = Path(os.environ.get("COURSE_ROOT", r"D:\inner class\_gaoshu"))
-OUT = Path(os.environ.get("COURSE_OUT", str(ROOT / "高等数学上-考法题型手册.html")))
+ROOT = Path(r"D:\inner class")
+HERE = ROOT / "_gaoshu"
+OUT = ROOT / "高等数学上-考法题型手册.html"
 
 CHAPTERS = [
     ("jixian", 1, "极限", ["lec01", "lec02", "lec03", "lec04", "lec05", "lec06", "lec07", "lec08"]),
@@ -150,12 +150,80 @@ function countNodes(nodes) { return nodes.reduce((a, n) => a + 1 + countNodes(n.
 function countTopics(nodes) { return nodes.length; }
 function countExamples(nodes) { return nodes.reduce((a, n) => a + (n.num.split('.').length >= 3 ? 1 : 0) + countExamples(n.children || []), 0); }
 
-/* ---------- sidebar ---------- */
+/* ---------- sidebar (3-level tree: chapter -> lecture -> topic) ---------- */
 $('#sideList').innerHTML = chapters.map(ch => {
   const n = ch.lectures.reduce((a, l) => a + countNodes(l.topics), 0);
   const meta = `${ch.lectures.length} 讲 · ${n} 条`;
-  return `<a class="chapter-btn" href="#ch-${ch.id}" data-ch="${ch.id}"><span class="cb-num">${String(ch.num).padStart(2, '0')}</span><span class="cb-body"><span class="cb-title">${esc(ch.title)}</span><span class="cb-meta">${meta}</span></span></a>`;
+  const lecs = ch.lectures.map(l => `<div class="tree-lec" data-lec="${l.id}">
+      <div class="lec-row">
+        <a class="lec-link" href="#lec-${l.id}" data-lec="${l.id}"><span class="ll-num">${String(l.num).padStart(2, '0')}</span><span class="ll-title">${esc(l.title)}</span><span class="ll-cnt">${l.topics.length}</span></a>
+        <button class="lec-toggle" type="button" aria-expanded="false" aria-label="展开 / 收起本讲题型"></button>
+      </div>
+      <div class="tree-topics">${l.topics.map(t => `<a class="topic-link" href="#t-${l.id}-${t.num.replace(/\./g, '-')}"><span class="tl-num">${t.num}</span><span class="tl-title">${ts(t.title)}</span></a>`).join('')}</div>
+    </div>`).join('');
+  return `<div class="tree-ch" data-ch="${ch.id}">
+    <div class="ch-row">
+      <a class="chapter-btn" href="#ch-${ch.id}" data-ch="${ch.id}"><span class="cb-num">${String(ch.num).padStart(2, '0')}</span><span class="cb-body"><span class="cb-title">${esc(ch.title)}</span><span class="cb-meta">${meta}</span></span></a>
+      <button class="ch-toggle" type="button" aria-expanded="false" aria-label="展开 / 收起本章目录"></button>
+    </div>
+    <div class="tree-body">${lecs}</div>
+  </div>`;
 }).join('');
+
+const tree = $('#sideList');
+const sidebarEl = $('#sidebar');
+
+/* Expansion is user-driven only: the caret buttons open / close a branch; links navigate AND reveal
+   their branch (they never fold it). Scrolling only moves the highlight. */
+function setChOpen(chEl, open) {
+  if (!chEl) return;
+  chEl.classList.toggle('open', open);
+  const b = chEl.querySelector(':scope > .ch-row > .ch-toggle');
+  if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (!open) chEl.querySelectorAll('.tree-lec.open').forEach(l => setLecOpen(l, false));
+}
+function setLecOpen(lecEl, open) {
+  if (!lecEl) return;
+  lecEl.classList.toggle('open', open);
+  const b = lecEl.querySelector(':scope > .lec-row > .lec-toggle');
+  if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function ensureVisible(chId, lecId) {
+  const chEl = tree.querySelector(`.tree-ch[data-ch="${chId}"]`);
+  if (chEl) setChOpen(chEl, true);
+  if (lecId) setLecOpen(tree.querySelector(`.tree-lec[data-lec="${lecId}"]`), true);
+}
+function revealNode(el) {
+  if (!el || !el.closest) return false;
+  const lecEl = el.closest('.lecture');
+  if (lecEl) { ensureVisible(lecEl.closest('.chapter').id.slice(3), lecEl.id.slice(4)); return true; }
+  const chEl = el.closest('.chapter');
+  if (chEl) { ensureVisible(chEl.id.slice(3), null); return true; }
+  return false;
+}
+function revealHash(hash) {
+  if (!hash || hash.length < 2) return false;
+  return revealNode(document.getElementById(hash.slice(1)));
+}
+tree.addEventListener('click', e => {
+  const chT = e.target.closest('.ch-toggle');
+  if (chT) { const el = chT.closest('.tree-ch'); setChOpen(el, !el.classList.contains('open')); return; }
+  const lecT = e.target.closest('.lec-toggle');
+  if (lecT) { const l = lecT.closest('.tree-lec'); setLecOpen(l, !l.classList.contains('open')); return; }
+  const chA = e.target.closest('.chapter-btn');
+  const lecA = e.target.closest('.lec-link');
+  const topA = e.target.closest('.topic-link');
+  if (!chA && !lecA && !topA) return;
+  if (browse.hidden) { qInput.value = ''; clearBtn.style.display = 'none'; search(''); }
+  if (chA) { ensureVisible(chA.dataset.ch, null); return; }
+  if (lecA) { const l = lecA.closest('.tree-lec'); ensureVisible(l.closest('.tree-ch').dataset.ch, l.dataset.lec); return; }
+  if (topA) {
+    const l = topA.closest('.tree-lec');
+    ensureVisible(l.closest('.tree-ch').dataset.ch, l.dataset.lec);
+    const target = document.getElementById(topA.getAttribute('href').slice(1));
+    if (target) { const tp = target.closest('.topic'); if (tp) tp.classList.add('open'); }
+  }
+});
 
 function renderPoints(points) {
   if (!points || !points.length) return '';
@@ -182,10 +250,12 @@ function renderNode(n, depth, lid) {
 
 function renderTopic(t, lid) {
   const bvid = BVID[lid];
-  return `<article class="topic" id="t-${lid}-${t.num.replace(/\./g, '-')}">
-    <div class="topic-head"><span class="topic-num">${t.num}</span><h4 class="topic-title">${ts(t.title)}</h4>${timeLink(bvid, t.time, t.sec)}</div>
+  const hasKids = !!(t.children && t.children.length);
+  const toggle = hasKids ? `<button class="topic-ctoggle" type="button" aria-expanded="true" aria-label="展开 / 收起本题型下的例题"></button>` : '';
+  return `<article class="topic${hasKids ? ' open' : ''}" id="t-${lid}-${t.num.replace(/\./g, '-')}">
+    <div class="topic-head"><span class="topic-num">${t.num}</span><h4 class="topic-title">${ts(t.title)}</h4>${timeLink(bvid, t.time, t.sec)}${toggle}</div>
     ${t.points.length ? `<ul class="pts lead">${t.points.map(p => `<li>${ts(p)}</li>`).join('')}</ul>` : ''}
-    ${t.children?.length ? `<div class="children">${t.children.map(c => renderNode(c, 2, lid)).join('')}</div>` : ''}
+    ${hasKids ? `<div class="children">${t.children.map(c => renderNode(c, 2, lid)).join('')}</div>` : ''}
   </article>`;
 }
 
@@ -206,12 +276,25 @@ $('#browse').innerHTML = chapters.map(ch => `
 
 /* ---------- details expand/collapse ---------- */
 const expandBtn = $('#expandBtn');
-if (!document.querySelector('details.node')) expandBtn.style.display = 'none';
-let allOpen = true;
+const topicsWithKids = [...document.querySelectorAll('.topic')].filter(t => t.querySelector(':scope > .children'));
+if (!document.querySelector('details.node') && !topicsWithKids.length) expandBtn.style.display = 'none';
+let allOpen = topicsWithKids.every(t => t.classList.contains('open'));
+expandBtn.textContent = allOpen ? '收起全部' : '展开全部';
 expandBtn.addEventListener('click', () => {
   allOpen = !allOpen;
   document.querySelectorAll('details.node').forEach(d => d.open = allOpen);
+  topicsWithKids.forEach(t => t.classList.toggle('open', allOpen));
+  document.querySelectorAll('.topic-ctoggle').forEach(b => b.setAttribute('aria-expanded', allOpen ? 'true' : 'false'));
   expandBtn.textContent = allOpen ? '收起全部' : '展开全部';
+});
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.topic-ctoggle');
+  if (!b) return;
+  const tp = b.closest('.topic');
+  const open = !tp.classList.contains('open');
+  tp.classList.toggle('open', open);
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
 });
 
 /* ---------- search ---------- */
@@ -248,13 +331,14 @@ $('#resList').addEventListener('click', e => {
   const a = e.target.closest('[data-jump]');
   if (!a) return;
   e.preventDefault();
-  const target = document.getElementById(a.dataset.jump);
+  const el = document.getElementById(a.dataset.jump);
   results.hidden = true; browse.hidden = false;
   qInput.value = ''; clearBtn.style.display = 'none';
+  if (!el) return;
+  revealNode(el);
+  const tp = el.closest('.topic'); if (tp) tp.classList.add('open');
+  const d = el.closest('details'); if (d) d.open = true;
   requestAnimationFrame(() => {
-    const el = document.getElementById(a.dataset.jump);
-    if (!el) return;
-    const d = el.closest('details'); if (d) d.open = true;
     el.scrollIntoView({behavior: 'smooth', block: 'center'});
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
   });
@@ -267,25 +351,72 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.activeElement === qInput) { qInput.value = ''; clearBtn.style.display = 'none'; search(''); qInput.blur(); }
 });
 
-/* ---------- sidebar active state on scroll ---------- */
-const btns = [...document.querySelectorAll('.chapter-btn')];
-const secs = [...document.querySelectorAll('.chapter')];
-bindScrollSpy();
-function bindScrollSpy() {
-  const io = new IntersectionObserver(ents => {
-    ents.forEach(en => {
-      if (en.isIntersecting) {
-        btns.forEach(b => b.classList.toggle('active', b.dataset.ch === en.target.id.replace('ch-', '')));
-      }
-    });
-  }, {rootMargin: '-20% 0px -70% 0px'});
-  secs.forEach(s => io.observe(s));
-}
-btns.forEach(b => b.addEventListener('click', () => {
-  if (!browse.hidden) {
-    btns.forEach(x => x.classList.toggle('active', x === b));
+/* ---------- sidebar active highlight on scroll (never opens / folds branches) ---------- */
+const chSecs = [...document.querySelectorAll('.chapter')];
+const lecSecs = [...document.querySelectorAll('.lecture')];
+const topicArts = [...document.querySelectorAll('.topic')];
+let curChId = null, curLecId = null, curTopicKey = null;
+let userSideTs = 0;
+['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => sidebarEl.addEventListener(t, () => { userSideTs = performance.now(); }, { passive: true }));
+
+function lastAbove(els, y) {
+  let r = null;
+  for (const el of els) {
+    if (el.getBoundingClientRect().top <= y) r = el; else break;
   }
-}));
+  return r;
+}
+function atY(els, y) {
+  for (const el of els) {
+    const r = el.getBoundingClientRect();
+    if (r.top <= y && r.bottom > y) return el;
+  }
+  return null;
+}
+function keepVisible(node) {
+  if (!node) return;
+  if (performance.now() - userSideTs < 1500) return; // don't fight a hand-scrolled sidebar
+  const r = node.getBoundingClientRect(), sr = sidebarEl.getBoundingClientRect();
+  if (r.top < sr.top + 16) sidebarEl.scrollTop -= (sr.top + 16 - r.top);
+  else if (r.bottom > sr.bottom - 16) sidebarEl.scrollTop += (r.bottom - sr.bottom + 16);
+}
+function spyScroll() {
+  if (browse.hidden) return;
+  const y = 180; // anchor jumps land a target at ~160px; keep the reading line just below that
+  const chEl = lastAbove(chSecs, y), lecEl = atY(lecSecs, y) || lastAbove(lecSecs, y), tpEl = atY(topicArts, y);
+  const chId = chEl ? chEl.id.slice(3) : (chSecs[0] ? chSecs[0].id.slice(3) : null);
+  const lecId = (lecEl && lecEl.closest('.chapter') === chEl) ? lecEl.id.slice(4) : null;
+  const tpKey = (tpEl && tpEl.closest('.lecture') && tpEl.closest('.lecture').id.slice(4) === lecId) ? tpEl.id : null;
+  if (chId !== curChId) {
+    curChId = chId;
+    tree.querySelectorAll('.ch-row').forEach(row => row.classList.toggle('active', row.closest('.tree-ch').dataset.ch === chId));
+  }
+  if (lecId !== curLecId) {
+    curLecId = lecId;
+    tree.querySelectorAll('.lec-link').forEach(a => a.classList.toggle('active', a.dataset.lec === lecId));
+    const l = lecId ? tree.querySelector(`.lec-link[data-lec="${lecId}"]`) : null;
+    if (l) keepVisible(l);
+  }
+  if (tpKey !== curTopicKey) {
+    curTopicKey = tpKey;
+    tree.querySelectorAll('.topic-link').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + tpKey));
+    const a = tpKey ? tree.querySelector(`.topic-link[href="#${tpKey}"]`) : null;
+    if (a) keepVisible(a);
+  }
+}
+let spyRaf = 0;
+window.addEventListener('scroll', () => {
+  if (spyRaf) return;
+  spyRaf = requestAnimationFrame(() => { spyRaf = 0; spyScroll(); });
+}, {passive: true});
+window.addEventListener('resize', spyScroll);
+window.addEventListener('hashchange', () => { revealHash(location.hash); });
+spyScroll();
+if (!revealHash(location.hash)) {
+  // first visit without a hash: show the chapter that holds the initial reading position
+  const chEl = lastAbove(chSecs, 180) || chSecs[0];
+  if (chEl) ensureVisible(chEl.id.slice(3), null);
+}
 """
 
 mathkit = (HERE / "mathkit.js").read_text(encoding="utf-8")

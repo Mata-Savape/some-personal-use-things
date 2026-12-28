@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数字电路与逻辑设计 · 知识点手册</title>
+<style>
+@font-face{font-family:'AppFont';src:url(data:font/woff2;base64,/*__FONT__*/) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'AppFontSym';src:url(data:font/woff2;base64,/*__FONT2__*/) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#fafaf8; --paper-2:#f0f0ee; --paper-3:#e6e6e3;
+  --ink:#0a0a0a; --body:#252524; --sec:#525252; --mut:#737373; --faint:#a3a3a3;
+  --line:#d4d4d2; --line-2:#e6e6e3;
+  --accent:#002FA7; --accent-soft:#e8edf8; --accent-deep:#001d6b;
+  --font-sans:'AppFont','AppFontSym','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;
+  --font-mono:'AppFont','AppFontSym','Noto Sans SC','Microsoft YaHei',ui-monospace,Consolas,monospace;
+  --top:60px; --side:340px;
+}
+html{scroll-padding-top:calc(var(--top) + 20px);scroll-behavior:smooth}
+body{background:var(--paper);color:var(--body);font-family:var(--font-sans);font-size:15.5px;line-height:1.95;letter-spacing:.055em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+::selection{background:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ── Top bar ── */
+.topbar{position:sticky;top:0;z-index:50;height:var(--top);display:flex;align-items:center;gap:20px;padding:0 24px;background:rgba(250,250,248,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.brand .mark{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;background:var(--accent);color:#fff;font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:-.02em}
+.brand small{font-weight:400;color:var(--mut);font-size:12px;letter-spacing:.06em}
+.search-wrap{flex:1;max-width:520px;margin-left:auto;position:relative;display:flex;align-items:center}
+.search-wrap .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut);width:15px;height:15px;pointer-events:none}
+#q{width:100%;height:36px;padding:0 40px 0 34px;background:var(--paper-2);border:1px solid transparent;border-radius:2px;font:inherit;font-size:13.5px;color:var(--ink);transition:border-color .15s,background .15s}
+#q::placeholder{color:var(--mut)}
+#q:focus{outline:none;border-color:var(--accent);background:#fff}
+#clearQ{position:absolute;right:6px;width:26px;height:26px;border-radius:2px;color:var(--mut);font-size:16px;line-height:1;display:none}
+#clearQ:hover{color:var(--ink);background:var(--paper-3)}
+.ghost{height:34px;padding:0 14px;border:1px solid var(--line);border-radius:2px;font-size:12.5px;color:var(--sec);white-space:nowrap;transition:.15s}
+.ghost:hover{border-color:var(--ink);color:var(--ink)}
+
+/* ── Shell ── */
+.shell{display:grid;grid-template-columns:var(--side) minmax(0,1fr)}
+.sidebar{position:sticky;top:var(--top);height:calc(100vh - var(--top));overflow:auto;padding:22px 14px 40px;border-right:1px solid var(--line);background:var(--paper);scrollbar-width:thin}
+.side-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;padding:0 10px 12px}
+.side-list{display:flex;flex-direction:column;gap:2px}
+.tree-ch{display:flex;flex-direction:column}
+.ch-row{display:flex;align-items:stretch;gap:2px}
+.chapter-btn{flex:1;min-width:0;display:flex;align-items:flex-start;gap:12px;text-align:left;padding:10px 4px 10px 10px;border-radius:2px;transition:background .15s}
+.chapter-btn:hover{background:var(--paper-2)}
+.chapter-btn .cb-num{font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--faint);padding-top:2px;width:22px;flex:none}
+.chapter-btn .cb-body{display:flex;flex-direction:column;min-width:0}
+.chapter-btn .cb-title{font-size:14px;font-weight:600;color:var(--ink);line-height:1.45;letter-spacing:.02em}
+.chapter-btn .cb-meta{font-size:11px;color:var(--mut);font-family:var(--font-mono);margin-top:2px;letter-spacing:0}
+.ch-row{border-radius:2px}
+.ch-toggle{flex:none;width:28px;border-radius:2px;color:var(--mut);display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+.ch-toggle::before{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .18s;margin-top:-2px}
+.ch-toggle:hover{background:var(--paper-2);color:var(--ink)}
+.tree-ch.open>.ch-row .ch-toggle::before{transform:rotate(45deg);margin-top:2px}
+/* the active chapter row is one black block (caret included) so the caret stays visible on it */
+.ch-row.active{background:var(--ink);border-radius:2px}
+.ch-row.active .chapter-btn{background:transparent}
+.ch-row.active .chapter-btn:hover{background:rgba(255,255,255,.09)}
+.ch-row.active .chapter-btn .cb-num{color:rgba(255,255,255,.55)}
+.ch-row.active .chapter-btn .cb-title{color:#fff}
+.ch-row.active .chapter-btn .cb-meta{color:rgba(255,255,255,.6)}
+.ch-row.active .ch-toggle{color:rgba(255,255,255,.65)}
+.ch-row.active .ch-toggle:hover{color:#fff;background:rgba(255,255,255,.14)}
+/* level 2: lectures inside a chapter */
+.tree-body{display:none;padding:2px 0 10px 8px}
+.tree-ch.open>.tree-body{display:block}
+.tree-lec{position:relative}
+.tree-lec+.tree-lec{margin-top:1px}
+.lec-row{display:flex;align-items:stretch;gap:2px;border-radius:2px}
+.lec-link{flex:1;min-width:0;display:flex;align-items:center;gap:7px;padding:6px 4px 6px 6px;border-radius:2px;font-size:13px;line-height:1.45;color:var(--sec);transition:background .15s,color .15s}
+.lec-toggle{flex:none;width:24px;border-radius:2px;color:var(--faint);display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+.lec-toggle::before{content:"";width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .18s;margin-top:-1px}
+.lec-toggle:hover{background:var(--paper-2);color:var(--ink)}
+.tree-lec.open>.lec-row .lec-toggle::before{transform:rotate(45deg);margin-top:1px}
+.lec-link .ll-num{font-family:var(--font-mono);font-size:11px;color:var(--faint);flex:none;letter-spacing:0;width:17px}
+.lec-link .ll-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.02em}
+.lec-link .ll-cnt{font-family:var(--font-mono);font-size:10.5px;color:var(--faint);flex:none;letter-spacing:0;opacity:.9}
+.lec-link:hover{background:var(--paper-2);color:var(--ink)}
+.tree-lec.open>.lec-link .ll-title{color:var(--ink);font-weight:600}
+.lec-link.active{background:var(--accent-soft)}
+.lec-link.active .ll-title{color:var(--accent-deep);font-weight:600}
+.lec-link.active .ll-num,.lec-link.active .ll-cnt{color:var(--accent)}
+/* level 3: topics inside a lecture */
+.tree-topics{display:none;margin:0 0 4px 6px;padding:2px 0 2px 8px;border-left:1px solid var(--line)}
+.tree-lec.open>.tree-topics{display:block}
+.topic-link{display:flex;align-items:baseline;gap:7px;padding:3px 6px;border-radius:2px;font-size:12px;line-height:1.55;color:var(--mut);transition:background .15s,color .15s}
+.topic-link .tl-num{font-family:var(--font-mono);font-size:10.5px;color:var(--faint);flex:none;letter-spacing:0}
+.topic-link .tl-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.015em}
+.topic-link:hover{background:var(--paper-2);color:var(--ink)}
+.topic-link:hover .tl-num{color:var(--mut)}
+.topic-link.active{background:var(--accent-soft);color:var(--accent-deep);font-weight:600}
+.topic-link.active .tl-num{color:var(--accent)}
+.side-note{margin:26px 10px 0;padding-top:16px;border-top:1px solid var(--line-2);font-size:12px;color:var(--mut);line-height:1.75}
+
+/* ── Main ── */
+.main{padding:0 48px 80px;max-width:1060px;width:100%;margin:0 auto}
+.hero{padding:56px 0 44px;border-bottom:1px solid var(--line);position:relative}
+.hero-kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-bottom:18px}
+.hero-kicker::before{content:"";width:22px;height:2px;background:var(--accent)}
+.hero h1{font-size:clamp(38px,6vw,72px);font-weight:800;letter-spacing:-.035em;line-height:1.06;color:var(--ink);max-width:14ch}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero-sub{margin-top:18px;font-size:15.5px;color:var(--sec);max-width:44em}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);margin-top:34px;border:1px solid var(--line)}
+.stat{background:var(--paper);padding:16px 18px}
+.stat b{display:block;font-family:var(--font-mono);font-size:26px;font-weight:700;letter-spacing:-.04em;color:var(--ink);line-height:1.2}
+.stat span{font-size:12px;color:var(--mut);letter-spacing:.04em}
+
+/* ── Chapter ── */
+.chapter{padding-top:44px}
+.chapter+.chapter{margin-top:24px}
+.ch-head{margin-bottom:30px}
+.ch-kicker{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+.ch-head h2{font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-.03em;color:var(--ink);line-height:1.15;margin-top:6px}
+.ch-sub{margin-top:8px;font-size:13px;color:var(--mut);font-family:var(--font-mono)}
+.lecture+.lecture{margin-top:56px;padding-top:40px;border-top:1px solid var(--line)}
+.lec-head{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.lec-tag{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;background:var(--ink);color:#fff;padding:3px 8px;border-radius:2px}
+.lec-title{font-size:19.5px;font-weight:700;letter-spacing:.005em;color:var(--ink);line-height:1.5}
+.pdf-link{margin-left:auto;font-family:var(--font-mono);font-size:12px;color:var(--accent);border-bottom:1px solid transparent;transition:border-color .15s}
+.pdf-link:hover{border-color:var(--accent)}
+.lec-meta{font-size:12.5px;color:var(--mut);margin-bottom:16px;font-family:var(--font-mono)}
+.lec-index{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:26px}
+.lec-index-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:var(--mut);margin-right:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:var(--paper-2);border-radius:2px;font-size:12.5px;color:var(--sec);transition:.15s}
+.chip b{font-family:var(--font-mono);color:var(--accent);font-weight:600;font-size:11.5px}
+.chip:hover{background:var(--accent);color:#fff}
+.chip:hover b{color:#fff}
+
+/* ── Topic card ── */
+.topic{position:relative;background:var(--paper-2);border-left:3px solid var(--ink);padding:22px 26px 20px;margin-bottom:14px;scroll-margin-top:calc(var(--top) + 20px);transition:border-color .2s,background .2s}
+.topic:hover{border-left-color:var(--accent)}
+.topic.placeholder{background:transparent;border:1px dashed var(--line);border-left:3px solid var(--faint);color:var(--mut)}
+.topic-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.topic-head>.topic-num{order:1}.topic-head>.topic-title{order:2}.topic-head>.pg{order:3}.topic-head>.topic-ctoggle{order:4;margin-left:auto;align-self:center}
+.topic-num{font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.02em;flex:none}
+.topic.placeholder .topic-num{color:var(--faint)}
+.topic-title{font-size:19.5px;font-weight:700;letter-spacing:.035em;color:var(--ink);line-height:1.6;flex:1;min-width:0}
+.topic.placeholder .topic-title{color:var(--sec)}
+.badge{display:inline-block;margin-left:10px;font-family:var(--font-mono);font-size:10.5px;font-weight:500;letter-spacing:.04em;padding:2px 6px;border:1px solid var(--line);border-radius:2px;color:var(--mut);vertical-align:2px;white-space:nowrap}
+
+.pg{flex:none;font-family:var(--font-mono);font-size:11.5px;font-weight:500;color:var(--sec);background:transparent;border:1px solid var(--line);border-radius:2px;padding:2px 6px;line-height:1.5;transition:.15s;white-space:nowrap}
+a.pg:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+
+.pts{list-style:none;margin-top:14px}
+.pts li{position:relative;padding-left:18px;font-size:15.5px;line-height:2.05;color:var(--body);letter-spacing:.06em}
+.pts li+li{margin-top:8px}
+.pts li::before{content:"";position:absolute;left:1px;top:.92em;width:7px;height:1.5px;background:var(--accent);opacity:.8}
+.topic.placeholder .pts li::before{background:var(--faint)}
+.topic>.pts.lead{margin-top:12px}
+
+/* ── Child nodes ── */
+.children{margin-top:16px;padding-left:2px}
+.node{position:relative;padding:10px 0 10px 18px;scroll-margin-top:calc(var(--top) + 20px)}
+.node::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--line)}
+.node+.node{margin-top:2px}
+.node-head{display:flex;align-items:baseline;gap:12px}
+.node-title{font-size:15.5px;font-weight:600;color:var(--ink);line-height:1.75;flex:1;min-width:0;letter-spacing:.035em}
+.node .pts li{font-size:14px;color:var(--sec)}
+.node .pts{margin-top:4px}
+details.node > summary{display:flex;align-items:baseline;gap:12px;cursor:pointer;list-style:none}
+details.node > summary::-webkit-details-marker{display:none}
+details.node > summary .node-title{position:relative;padding-left:18px}
+/* per-topic collapse toggle for the child nodes (hidden when a topic has no child nodes) */
+.topic-ctoggle{flex:none;width:26px;height:28px;border-radius:2px;color:var(--mut);display:inline-flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+.topic-ctoggle::before{content:"";width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .18s;margin-top:-2px}
+.topic-ctoggle:hover{background:var(--paper-3);color:var(--ink)}
+.topic.open>.topic-head .topic-ctoggle::before{transform:rotate(45deg);margin-top:2px}
+.topic>.children{display:none}
+.topic.open>.children{display:block}
+details.node > summary .node-title::before{content:"";position:absolute;left:0;top:50%;width:9px;height:9px;margin-top:-5px;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:rotate(-45deg);transition:transform .18s;opacity:.7}
+details.node[open] > summary .node-title::before{transform:rotate(45deg);margin-top:-8px}
+details.node > summary:hover .node-title{color:var(--accent)}
+.node-body{padding-top:2px}
+.node.d2{margin-top:4px;padding-top:8px;padding-bottom:8px}
+.node.d2 .node-title{font-size:14px;font-weight:600}
+.node.d2 .node{background:transparent}
+
+/* ── Results ── */
+#results{padding:36px 0 20px}
+.res-head{display:flex;align-items:baseline;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.res-head h2{font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.res-count{font-family:var(--font-mono);font-size:12.5px;color:var(--mut)}
+.res-list{display:flex;flex-direction:column;gap:10px}
+.res{display:block;padding:16px 20px;background:var(--paper-2);border-left:3px solid var(--line);transition:.15s}
+.res:hover{border-left-color:var(--accent);background:var(--accent-soft)}
+.res-path{font-family:var(--font-mono);font-size:11.5px;color:var(--mut);letter-spacing:.02em}
+.res-title{display:flex;align-items:baseline;gap:12px;font-size:16.5px;font-weight:700;color:var(--ink);margin-top:4px;line-height:1.45}
+.res-title mark{background:var(--accent);color:#fff;padding:0 2px;font-weight:700}
+.res-pts{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.res-pts span{font-size:13px;color:var(--sec);position:relative;padding-left:11px}
+.res-pts span::before{content:"";position:absolute;left:0;top:.78em;width:5px;height:1px;background:var(--mut)}
+.res-empty{padding:60px 0;text-align:center;color:var(--mut);font-size:14.5px}
+.res-empty b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px;letter-spacing:-.01em}
+
+/* ── Math (stacked fractions) ── */
+/* function names (sin, cos, ln, lim, arcsin …) are ONE symbol: zero tracking inside */
+.fname{letter-spacing:0;white-space:nowrap}
+.fx{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.12;margin:0 .14em;font-size:.95em;position:relative;top:-.04em}
+/* the fraction bar stretches across the WHOLE fraction (the wider of numerator / denominator),
+   not just the numerator — so 1/2, d/dx, 1/(b−a) get a bar as long as the widest part. */
+.fx .fn{align-self:stretch;text-align:center;padding:0 .18em .08em;border-bottom:2px solid currentColor;white-space:nowrap}
+.fx .fd{text-align:center;padding:.06em .18em .04em;white-space:nowrap}
+.fx .fx{font-size:.92em}
+sup,sub{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}
+sup{top:-.55em}
+sub{top:.26em}
+.res-title .fx,.topic-title .fx{vertical-align:middle}
+/* integral sign with its upper/lower limits STACKED on the right (∫ above a, below b) */
+.ilim{display:inline-flex;align-items:center;vertical-align:middle;margin:0 .1em 0 .04em;line-height:1;position:relative}
+.ilim .ig{font-size:1.34em;line-height:1}
+.ilim .ls{display:inline-flex;flex-direction:column;justify-content:space-between;align-self:stretch;margin-left:-.08em;padding:.06em 0 .02em;font-size:.64em;line-height:1.15;text-align:left}
+.ilim .lu,.ilim .ll{display:block;white-space:nowrap}
+.ilim .ls .fx{font-size:.92em}
+.ilim .ls sup,.ilim .ls sub{font-size:.8em}
+/* radical: √ glyph + overline drawn as border-top across the WHOLE radicand.
+   --k scales the √ glyph so its tip always reaches the bar; the padding-top keeps the
+   radicand's baseline on the text baseline (AppFont: asc .916 / desc .301 / upm 1000). */
+.rad{--k:1.24;display:inline-flex;align-items:flex-start;vertical-align:baseline;margin:0 .06em 0 .02em;white-space:nowrap}
+.rad.tall{--k:1.54}
+.rad.taller{--k:1.9}
+.rad .rd{font-size:calc(var(--k)*1em);line-height:1;flex:none}
+.rad .rb{display:inline-block;line-height:1;border-top:2px solid currentColor;padding-top:calc((var(--k)*.8075 - .8075)*1em - 2px);white-space:nowrap}
+.rad .rb>.fx{font-size:.95em;vertical-align:middle}
+.rad .rb>.ilim{vertical-align:middle}
+
+
+/* ── Summaries (本章讲了什么 / 本节讲了什么) ── */
+.ch-summary{margin-top:14px;font-size:15.5px;line-height:2;color:var(--sec);max-width:58em;padding-left:14px;border-left:2px solid var(--line)}
+.lec-summary{margin:0 0 18px;font-size:15px;line-height:2;color:var(--sec);max-width:58em;padding-left:14px;border-left:2px solid var(--accent)}
+.topic-summary{margin-top:10px;font-size:14.5px;line-height:1.95;color:var(--mut)}
+.res-summary{margin-top:4px;font-size:13px;color:var(--mut);line-height:1.7}
+
+/* ── 课件原页 figures ── */
+.figs{margin-top:16px}
+.figs-head{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.12em;color:var(--mut);margin-bottom:8px}
+.figs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fig{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:2px;overflow:hidden;transition:border-color .15s}
+.fig:hover{border-color:var(--accent)}
+.fig-link{display:block;background:#fff;line-height:0}
+.fig img{display:block;width:100%;height:auto}
+.fig figcaption{display:flex;align-items:baseline;gap:8px;padding:6px 9px;border-top:1px solid var(--line-2);font-size:11.5px;line-height:1.5;color:var(--sec)}
+.fig-cap{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.02em}
+.fig-pg{flex:none;font-family:var(--font-mono);font-size:10.5px;color:var(--accent);letter-spacing:0}
+@media (max-width:640px){.figs-grid{grid-template-columns:1fr}}
+
+/* ── Footer / misc ── */
+.foot{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut);line-height:1.9}
+.foot b{color:var(--sec);font-weight:600}
+.flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%{background:var(--accent-soft)}100%{background:var(--paper-2)}}
+mark{background:var(--accent);color:#fff;padding:0 1px}
+
+/* ── Responsive ── */
+@media (max-width:1000px){
+  .shell{display:block}
+  .sidebar{position:sticky;top:var(--top);height:auto;z-index:40;border-right:none;border-bottom:1px solid var(--line);padding:10px 14px;display:block;overflow:visible}
+  .side-title,.side-note{display:none}
+  .tree-ch{flex:none}
+  .ch-toggle,.tree-body{display:none!important}
+  .side-list{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:2px}
+  .chapter-btn{flex:none;border:1px solid var(--line);padding:7px 12px;align-items:center;gap:8px}
+  .chapter-btn .cb-meta{display:none}
+  .chapter-btn .cb-num{width:auto;padding-top:0}
+  .chapter-btn.active{border-color:var(--ink)}
+  .main{padding:0 20px 64px}
+  .hero{padding:36px 0 30px}
+  .topic{padding:18px 16px 16px}
+  .brand small{display:none}
+  .topbar{gap:12px;padding:0 14px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:640px){
+  #q{font-size:13px}
+  .ghost{padding:0 9px;font-size:11.5px}
+  .topic-head{flex-wrap:wrap;gap:8px 12px}
+  .topic-title{font-size:17px;flex-basis:calc(100% - 60px)}
+  .pdf-link{margin-left:0}
+  .hero h1{max-width:none}
+}
+@media print{
+  .topbar,.sidebar,#q,.ghost{display:none!important}
+  .shell{display:block}
+  .main{padding:0;max-width:none}
+  .chapter[hidden]{display:block!important}
+  #browse[hidden]{display:block!important}
+  .topic,.res{break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#ch1" aria-label="回到首页">
+    <span class="mark">DL</span>
+    <span class="brand-name">数字电路与逻辑设计</span>
+    <small>知识点手册</small>
+  </a>
+  <div class="search-wrap">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="搜索知识点，如：卡诺图 / 触发器 / 状态图 / 译码器 / 最小项" autocomplete="off" spellcheck="false">
+    <button id="clearQ" aria-label="清空搜索">×</button>
+  </div>
+  <button id="expandBtn" class="ghost" type="button">收起全部</button>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="章节目录">
+    <div class="side-title">章节目录</div>
+    <div class="side-list" id="sideList"></div>
+    <div class="side-note">
+      共 7 份课件（第 1、2、4、5、6 章）。每个主题旁的 <b>P 页码</b> 可跳到课件对应页。<br>
+      键盘：<b>/</b> 搜索，<b>Esc</b> 清空。
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="hero" id="hero">
+      <div class="hero-kicker">DIGITAL LOGIC · 知识点手册</div>
+      <h1>数字电路与逻辑设计<br><em>知识点手册</em></h1>
+      <p class="hero-sub">按 7 份课件逐页梳理的详细知识点笔记：每一章先给出「本章讲了什么」，再按主题逐节展开定义、公式、规则、真值表、设计步骤、例题数值与结论，并标出内容所在的课件页码。涵盖第 1 章数字电路基础（数制与编码）、第 2 章逻辑代数基础（化简与卡诺图）、第 4 章组合逻辑电路（分析与设计中规模器件）、第 5 章触发器、第 6 章时序逻辑电路（分析、计数器、寄存器、同步设计）。选左侧章节浏览，或直接搜索关键词定位到具体知识点。</p>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <div id="browse"></div>
+
+    <section id="results" hidden>
+      <div class="res-head">
+        <h2 id="resTitle">搜索结果</h2>
+        <span class="res-count" id="resCount"></span>
+      </div>
+      <div class="res-list" id="resList"></div>
+    </section>
+
+    <footer class="foot">
+      <b>数据来源</b>：7 份数字电路课件 PDF 的逐页文本，逐节整理为知识点大纲（定义、公式、规则、步骤、例题、结论）。<br>
+      <b>说明</b>：页码为课件 PDF 的物理页序，点击 P 页码可在新标签页打开对应课件页（需与「课件」文件夹放在同一目录下）。<br>
+      <b>使用</b>：搜索支持多关键词（空格分隔，取交集）；结果点击可直接定位到对应知识点。
+    </footer>
+  </main>
+</div>
+
+<script>
+/*__DATA__*/
+</script>
+</body>
+</html>

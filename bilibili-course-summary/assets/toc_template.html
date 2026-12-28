@@ -15,7 +15,7 @@
   --accent:#002FA7; --accent-soft:#e8edf8; --accent-deep:#001d6b;
   --font-sans:'AppFont','AppFontSym','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;
   --font-mono:'AppFont','AppFontSym','Noto Sans SC','Microsoft YaHei',ui-monospace,Consolas,monospace;
-  --top:60px; --side:300px;
+  --top:60px; --side:340px;
 }
 html{scroll-padding-top:calc(var(--top) + 20px);scroll-behavior:smooth}
 body{background:var(--paper);color:var(--body);font-family:var(--font-sans);font-size:15.5px;line-height:1.95;letter-spacing:.055em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
@@ -41,19 +41,60 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 
 /* ── Shell ── */
 .shell{display:grid;grid-template-columns:var(--side) minmax(0,1fr)}
-.sidebar{position:sticky;top:var(--top);height:calc(100vh - var(--top));overflow:auto;padding:26px 18px 40px;border-right:1px solid var(--line);background:var(--paper)}
+.sidebar{position:sticky;top:var(--top);height:calc(100vh - var(--top));overflow:auto;padding:22px 14px 40px;border-right:1px solid var(--line);background:var(--paper);scrollbar-width:thin}
 .side-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;padding:0 10px 12px}
-.side-list{display:flex;flex-direction:column;gap:4px}
-.chapter-btn{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:11px 10px;border-radius:2px;transition:background .15s}
+.side-list{display:flex;flex-direction:column;gap:2px}
+.tree-ch{display:flex;flex-direction:column}
+.ch-row{display:flex;align-items:stretch;gap:2px}
+.chapter-btn{flex:1;min-width:0;display:flex;align-items:flex-start;gap:12px;text-align:left;padding:10px 4px 10px 10px;border-radius:2px;transition:background .15s}
 .chapter-btn:hover{background:var(--paper-2)}
 .chapter-btn .cb-num{font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--faint);padding-top:2px;width:22px;flex:none}
 .chapter-btn .cb-body{display:flex;flex-direction:column;min-width:0}
-.chapter-btn .cb-title{font-size:14px;font-weight:600;color:var(--ink);line-height:1.45}
-.chapter-btn .cb-meta{font-size:11.5px;color:var(--mut);font-family:var(--font-mono);margin-top:2px}
-.chapter-btn.active{background:var(--ink)}
-.chapter-btn.active .cb-num{color:rgba(255,255,255,.55)}
-.chapter-btn.active .cb-title{color:#fff}
-.chapter-btn.active .cb-meta{color:rgba(255,255,255,.6)}
+.chapter-btn .cb-title{font-size:14px;font-weight:600;color:var(--ink);line-height:1.45;letter-spacing:.02em}
+.chapter-btn .cb-meta{font-size:11px;color:var(--mut);font-family:var(--font-mono);margin-top:2px;letter-spacing:0}
+.ch-row{border-radius:2px}
+.ch-toggle{flex:none;width:28px;border-radius:2px;color:var(--mut);display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+.ch-toggle::before{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .18s;margin-top:-2px}
+.ch-toggle:hover{background:var(--paper-2);color:var(--ink)}
+.tree-ch.open>.ch-row .ch-toggle::before{transform:rotate(45deg);margin-top:2px}
+/* the active chapter row is one black block (caret included) so the caret stays visible on it */
+.ch-row.active{background:var(--ink);border-radius:2px}
+.ch-row.active .chapter-btn{background:transparent}
+.ch-row.active .chapter-btn:hover{background:rgba(255,255,255,.09)}
+.ch-row.active .chapter-btn .cb-num{color:rgba(255,255,255,.55)}
+.ch-row.active .chapter-btn .cb-title{color:#fff}
+.ch-row.active .chapter-btn .cb-meta{color:rgba(255,255,255,.6)}
+.ch-row.active .ch-toggle{color:rgba(255,255,255,.65)}
+.ch-row.active .ch-toggle:hover{color:#fff;background:rgba(255,255,255,.14)}
+/* level 2: lectures inside a chapter */
+.tree-body{display:none;padding:2px 0 10px 8px}
+.tree-ch.open>.tree-body{display:block}
+.tree-lec{position:relative}
+.tree-lec+.tree-lec{margin-top:1px}
+.lec-row{display:flex;align-items:stretch;gap:2px;border-radius:2px}
+.lec-link{flex:1;min-width:0;display:flex;align-items:center;gap:7px;padding:6px 4px 6px 6px;border-radius:2px;font-size:13px;line-height:1.45;color:var(--sec);transition:background .15s,color .15s}
+.lec-toggle{flex:none;width:24px;border-radius:2px;color:var(--faint);display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+.lec-toggle::before{content:"";width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .18s;margin-top:-1px}
+.lec-toggle:hover{background:var(--paper-2);color:var(--ink)}
+.tree-lec.open>.lec-row .lec-toggle::before{transform:rotate(45deg);margin-top:1px}
+.lec-link .ll-num{font-family:var(--font-mono);font-size:11px;color:var(--faint);flex:none;letter-spacing:0;width:17px}
+.lec-link .ll-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.02em}
+.lec-link .ll-cnt{font-family:var(--font-mono);font-size:10.5px;color:var(--faint);flex:none;letter-spacing:0;opacity:.9}
+.lec-link:hover{background:var(--paper-2);color:var(--ink)}
+.tree-lec.open>.lec-link .ll-title{color:var(--ink);font-weight:600}
+.lec-link.active{background:var(--accent-soft)}
+.lec-link.active .ll-title{color:var(--accent-deep);font-weight:600}
+.lec-link.active .ll-num,.lec-link.active .ll-cnt{color:var(--accent)}
+/* level 3: topics inside a lecture */
+.tree-topics{display:none;margin:0 0 4px 6px;padding:2px 0 2px 8px;border-left:1px solid var(--line)}
+.tree-lec.open>.tree-topics{display:block}
+.topic-link{display:flex;align-items:baseline;gap:7px;padding:3px 6px;border-radius:2px;font-size:12px;line-height:1.55;color:var(--mut);transition:background .15s,color .15s}
+.topic-link .tl-num{font-family:var(--font-mono);font-size:10.5px;color:var(--faint);flex:none;letter-spacing:0}
+.topic-link .tl-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.015em}
+.topic-link:hover{background:var(--paper-2);color:var(--ink)}
+.topic-link:hover .tl-num{color:var(--mut)}
+.topic-link.active{background:var(--accent-soft);color:var(--accent-deep);font-weight:600}
+.topic-link.active .tl-num{color:var(--accent)}
 .side-note{margin:26px 10px 0;padding-top:16px;border-top:1px solid var(--line-2);font-size:12px;color:var(--mut);line-height:1.75}
 
 /* ── Main ── */
@@ -94,7 +135,8 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .topic{position:relative;background:var(--paper-2);border-left:3px solid var(--ink);padding:22px 26px 20px;margin-bottom:14px;scroll-margin-top:calc(var(--top) + 20px);transition:border-color .2s,background .2s}
 .topic:hover{border-left-color:var(--accent)}
 .topic.placeholder{background:transparent;border:1px dashed var(--line);border-left:3px solid var(--faint);color:var(--mut)}
-.topic-head{display:flex;align-items:baseline;gap:14px}
+.topic-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.topic-head>.topic-num{order:1}.topic-head>.topic-title{order:2}.topic-head>.pg{order:3}.topic-head>.topic-ctoggle{order:4;margin-left:auto;align-self:center}
 .topic-num{font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.02em;flex:none}
 .topic.placeholder .topic-num{color:var(--faint)}
 .topic-title{font-size:19.5px;font-weight:700;letter-spacing:.035em;color:var(--ink);line-height:1.6;flex:1;min-width:0}
@@ -123,6 +165,13 @@ a.pg:hover{border-color:var(--accent);color:var(--accent);background:var(--accen
 details.node > summary{display:flex;align-items:baseline;gap:12px;cursor:pointer;list-style:none}
 details.node > summary::-webkit-details-marker{display:none}
 details.node > summary .node-title{position:relative;padding-left:18px}
+/* per-topic collapse toggle for the child nodes (hidden when a topic has no child nodes) */
+.topic-ctoggle{flex:none;width:26px;height:28px;border-radius:2px;color:var(--mut);display:inline-flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+.topic-ctoggle::before{content:"";width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .18s;margin-top:-2px}
+.topic-ctoggle:hover{background:var(--paper-3);color:var(--ink)}
+.topic.open>.topic-head .topic-ctoggle::before{transform:rotate(45deg);margin-top:2px}
+.topic>.children{display:none}
+.topic.open>.children{display:block}
 details.node > summary .node-title::before{content:"";position:absolute;left:0;top:50%;width:9px;height:9px;margin-top:-5px;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:rotate(-45deg);transition:transform .18s;opacity:.7}
 details.node[open] > summary .node-title::before{transform:rotate(45deg);margin-top:-8px}
 details.node > summary:hover .node-title{color:var(--accent)}
@@ -191,6 +240,8 @@ mark{background:var(--accent);color:#fff;padding:0 1px}
   .shell{display:block}
   .sidebar{position:sticky;top:var(--top);height:auto;z-index:40;border-right:none;border-bottom:1px solid var(--line);padding:10px 14px;display:block;overflow:visible}
   .side-title,.side-note{display:none}
+  .tree-ch{flex:none}
+  .ch-toggle,.tree-body{display:none!important}
   .side-list{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:2px}
   .chapter-btn{flex:none;border:1px solid var(--line);padding:7px 12px;align-items:center;gap:8px}
   .chapter-btn .cb-meta{display:none}
@@ -234,7 +285,7 @@ mark{background:var(--accent);color:#fff;padding:0 1px}
     <input id="q" type="search" placeholder="搜索题型，如：夹逼 / 分部积分 / 中值定理 / 泰勒 / 取整" autocomplete="off" spellcheck="false">
     <button id="clearQ" aria-label="清空搜索">×</button>
   </div>
-  <button id="expandBtn" class="ghost" type="button">展开全部</button>
+  <button id="expandBtn" class="ghost" type="button">收起全部</button>
 </header>
 
 <div class="shell">
